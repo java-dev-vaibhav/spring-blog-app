@@ -21,6 +21,37 @@
             <option value="asc" th:selected="${order == 'asc'}">Oldest / A-Z</option>
         </select>
 
+        <details class="filters"
+                 th:open="${!authorIds.isEmpty() or !tagIds.isEmpty() or fromDate != null or toDate != null}">
+            <summary>Filters</summary>
+
+            <fieldset>
+                <legend>Author</legend>
+                <label th:each="a : ${authors}">
+                    <input type="checkbox" name="authorId" th:value="${a.id}"
+                           th:checked="${authorIds.contains(a.id)}">
+                    <span th:text="${a.name}"></span>
+                </label>
+                <span th:if="${authors.isEmpty()}">No authors yet</span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Tags</legend>
+                <label th:each="t : ${tags}">
+                    <input type="checkbox" name="tagId" th:value="${t.id}"
+                           th:checked="${tagIds.contains(t.id)}">
+                    <span th:text="${t.name}"></span>
+                </label>
+                <span th:if="${tags.isEmpty()}">No tags yet</span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Published between</legend>
+                <input type="date" name="fromDate" th:value="${fromDate}">
+                <input type="date" name="toDate" th:value="${toDate}">
+            </fieldset>
+        </details>
+
         <button type="submit" class="btn">Apply</button>
     </form>
 
