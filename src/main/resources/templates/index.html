@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Blog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+
+    <!-- posts -->
+    <article class="post-card" th:each="p : ${posts.content}">
+        <h2><a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}">Title</a></h2>
+        <p class="meta">
+            By <a th:href="@{/(authorId=${p.author.id})}" th:text="${p.author.name}">Author</a>
+            &middot;
+            <span th:text="${#temporals.format(p.publishedAt, 'dd MMM yyyy, HH:mm')}">date</span>
+        </p>
+        <p th:text="${p.excerpt}">Excerpt</p>
+        <div class="tags">
+            <a class="tag" th:each="t : ${p.tags}" th:href="@{/(tagId=${t.id})}" th:text="${t.name}">tag</a>
+        </div>
+    </article>
+    <p th:if="${posts.empty}" class="empty">No posts found.</p>
+
+    <!-- pagination: /?start=1&limit=10, /?start=11&limit=10, ... -->
+    <nav class="pagination" th:if="${posts.totalPages > 1}">
+        <a th:if="${posts.hasPrevious()}"
+           th:href="@{${'/' + qs + '&start=' + ((posts.number - 1) * limit + 1)}}">&laquo; Prev</a>
+
+        <a th:each="p : ${#numbers.sequence(1, posts.totalPages)}"
+           th:href="@{${'/' + qs + '&start=' + ((p - 1) * limit + 1)}}"
+           th:text="${p}"
+           th:classappend="${p == posts.number + 1} ? 'active'">1</a>
+
+        <a th:if="${posts.hasNext()}"
+           th:href="@{${'/' + qs + '&start=' + ((posts.number + 1) * limit + 1)}}">Next &raquo;</a>
+    </nav>
+</main>
+</body>
+</html>
