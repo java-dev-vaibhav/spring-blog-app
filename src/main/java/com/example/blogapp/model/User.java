@@ -25,6 +25,9 @@ public class User {
 
     private String password; // BCrypt hash
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Role role;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -36,4 +39,10 @@ public class User {
 
     public User() {}
 
+    public User(String name, String email, String password, Role role) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+    }
 }
