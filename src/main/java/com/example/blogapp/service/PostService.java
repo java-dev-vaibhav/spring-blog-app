@@ -15,6 +15,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.hibernate.Hibernate;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -55,6 +56,33 @@ public class PostService {
 
         return postRepository.findAll(
                 PostSpecifications.withFilters(search, authorIds, tagIds, fromDate, toDate), pageable);
+    }
+    @Transactional(readOnly = true)
+    public void testFetching(Long id) {
+
+        System.out.println("1. Before fetching post");
+
+        Post post = postRepository.findById(id)
+                .orElseThrow();
+
+        System.out.println("2. Post fetched");
+
+        System.out.println("Author loaded: " +
+                Hibernate.isInitialized(post.getAuthor()));
+
+        System.out.println("Tags loaded: " +
+                Hibernate.isInitialized(post.getTags()));
+
+        System.out.println("3. Accessing author");
+
+        System.out.println(post.getAuthor().getName());
+
+        System.out.println("4. Accessing tags");
+
+        System.out.println(post.getTags().size());
+
+        System.out.println("Tags loaded: " +
+                Hibernate.isInitialized(post.getTags()));
     }
 
     // ---------- read ----------
