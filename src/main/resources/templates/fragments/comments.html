@@ -38,6 +38,10 @@
 
             <div class="c-actions">
                 <details class="c-toggle">
+                    <summary>Reply</summary>
+                    <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${postId} + '/comments', ${node.id}, null, 'Post Reply')}"></div>
+                </details>
+                <details class="c-toggle">
                     <summary>Edit</summary>
                     <div th:replace="~{fragments/comments :: commentForm('/comments/' + ${node.id} + '/update', null, ${node}, 'Save Changes')}"></div>
                 </details>
@@ -50,6 +54,11 @@
         </div>
     </div>
 
+    <div class="c-replies" th:if="${!node.replies.isEmpty()}">
+        <th:block th:each="reply : ${node.replies}">
+            <div th:replace="~{fragments/comments :: commentNode(${reply}, ${postId})}"></div>
+        </th:block>
+    </div>
 </div>
 
 </body>
