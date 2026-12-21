@@ -42,6 +42,9 @@ public class CommentService {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Post not found: " + postId));
 
+        if (!post.isPublished() && !permissions.canModifyPost(post)) {
+            throw new IllegalArgumentException("Post not found: " + postId);
+        }
         if (form.getComment() == null || form.getComment().isBlank()) {
             throw new IllegalArgumentException("Comment cannot be empty");
         }

@@ -38,7 +38,7 @@ public class SecurityConfig {
                         // public reading: list, search, filter, sort, pagination, single post
                         .requestMatchers(HttpMethod.GET, "/", "/posts/*").permitAll()
                         .requestMatchers("/comments/*/update", "/comments/*/delete").authenticated()
-                        .requestMatchers("/posts/new", "/posts/*/edit", "/posts/*/delete").hasAnyRole("AUTHOR", "ADMIN")
+                        .requestMatchers("/posts/new", "/posts/*/edit", "/posts/*/delete", "/drafts").hasAnyRole("AUTHOR", "ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -18,8 +18,12 @@ public class PostForm {
     @NotBlank(message = "Content is required")
     private String content;
 
+    // only used when an ADMIN picks the author; authors always post as themselves
     private Long authorId;
 
     private String tags;
+
+    // ticked = publish now, unticked = save as draft
+    private boolean published;
 
 }

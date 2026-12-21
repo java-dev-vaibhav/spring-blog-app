@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -86,17 +87,26 @@ public class PostController {
         return "index";
     }
 
+    // ---------- public: single post (a draft only for its owner / admin) ----------
     @GetMapping("/posts/{id}")
     public String view(@PathVariable Long id, Model model) {
-        model.addAttribute("post", postService.getById(id));
+        model.addAttribute("post", postService.getViewablePost(id));
         model.addAttribute("comments", commentService.getTopLevelComments(id));
         return "post";
+    }
+
+    // ---------- AUTHOR / ADMIN: my drafts ----------
+    @GetMapping("/drafts")
+    public String drafts(Model model) {
+        model.addAttribute("drafts", postService.getDrafts());
+        return "drafts";
     }
 
     // ---------- AUTHOR / ADMIN: create ----------
     @GetMapping("/posts/new")
     public String newForm(Model model) {
         PostForm form = new PostForm();
+        form.setPublished(true); // publish box is ticked by default; untick to save as a draft
         form.setAuthorId(permissions.currentUser().getId()); // admin dropdown defaults to themselves
         prepareForm(model, form, "/posts", "Create Post");
         return "post-form";

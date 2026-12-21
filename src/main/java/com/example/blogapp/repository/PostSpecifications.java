@@ -19,6 +19,7 @@ public class PostSpecifications {
             query.distinct(true); // joins on tags can duplicate rows
             List<Predicate> predicates = new ArrayList<>();
 
+            predicates.add(cb.isTrue(root.get("published")));
 
             if (search != null && !search.isBlank()) {
                 String like = "%" + search.trim().toLowerCase() + "%";

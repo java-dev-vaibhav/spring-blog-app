@@ -13,6 +13,8 @@
     <nav class="nav">
         <a th:if="${currentUser != null and (currentUser.admin or currentUser.author)}"
            th:href="@{/posts/new}" class="btn">+ New Post</a>
+        <a th:if="${currentUser != null and (currentUser.admin or currentUser.author)}"
+           th:href="@{/drafts}" class="btn btn-light">My Drafts</a>
         <!-- anonymous -->
         <th:block th:if="${currentUser == null}">
             <a th:href="@{/login}" class="btn btn-light">Login</a>
