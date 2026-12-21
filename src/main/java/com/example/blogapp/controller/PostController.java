@@ -75,4 +75,10 @@ public class PostController {
         model.addAttribute("tags", tagRepository.findAll());
         return "index";
     }
+
+    @GetMapping("/posts/{id}")
+    public String view(@PathVariable Long id, Model model) {
+        model.addAttribute("post", postService.getById(id));
+        return "post";
+    }
 }

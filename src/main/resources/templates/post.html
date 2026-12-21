@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${post.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <article class="post">
+        <h1 th:text="${post.title}">Title</h1>
+        <p class="meta">
+            By <a th:href="@{/(authorId=${post.author.id})}" th:text="${post.author.name}">Author</a>
+            &middot;
+            <span th:text="${#temporals.format(post.publishedAt, 'dd MMM yyyy, HH:mm')}">date</span>
+        </p>
+        <div class="tags">
+            <a class="tag" th:each="t : ${post.tags}" th:href="@{/(tagId=${t.id})}" th:text="${t.name}">tag</a>
+        </div>
+
+        <div class="post-content" th:text="${post.content}">Content</div>
+
+        <div class="post-actions">
+            <a th:href="@{/}" class="btn btn-light">Back</a>
+        </div>
+    </article>
+
+</main>
+</body>
+</html>

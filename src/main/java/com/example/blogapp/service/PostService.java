@@ -5,8 +5,10 @@ import com.example.blogapp.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -37,5 +39,12 @@ public class PostService {
 
         return postRepository.findAll(
                 PostSpecifications.withFilters(search, authorIds, tagIds, fromDate, toDate), pageable);
+    }
+
+    // ---------- read ----------
+    @Transactional(readOnly = true)
+    public Post getById(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
     }
 }
