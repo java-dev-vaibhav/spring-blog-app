@@ -125,4 +125,9 @@ public class PostService {
         post.setUpdatedAt(LocalDateTime.now());     // always record the edit time
         return post;
     }
+
+    @Transactional
+    public void delete(Long id) {
+        postRepository.delete(getById(id));
+    }
 }

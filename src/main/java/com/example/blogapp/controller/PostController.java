@@ -121,6 +121,13 @@ public class PostController {
         postService.update(id, form);
         return "redirect:/posts/" + id;
     }
+
+    @PostMapping("/posts/{id}/delete")
+    public String delete(@PathVariable Long id) {
+        postService.delete(id);
+        return "redirect:/";
+    }
+
     // ---------- helpers ----------
     private void prepareForm(Model model, PostForm form, String action, String heading) {
         model.addAttribute("form", form);
