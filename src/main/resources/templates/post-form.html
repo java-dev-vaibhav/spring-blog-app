@@ -27,6 +27,11 @@
             <input id="authorName" type="text" th:value="${currentUser.name}" disabled>
         </th:block>
 
+        <label class="checkbox-row">
+            <input type="checkbox" th:field="*{published}">
+            <span>Publish this post <small>(leave unticked to save it as a draft)</small></span>
+        </label>
+
         <label for="tags">Tags <small>(comma separated, e.g. java, spring)</small></label>
         <input id="tags" type="text" th:field="*{tags}">
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Drafts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1>My Drafts</h1>
+    <p class="meta" th:if="${currentUser.admin}">As an admin you see everyone's drafts.</p>
+
+    <article class="post-card" th:each="p : ${drafts}">
+        <h2>
+            <a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}">Title</a>
+            <span class="draft-badge">Draft</span>
+        </h2>
+        <p class="meta">
+            By <span th:text="${p.author.name}">Author</span>
+            &middot; last edited
+            <span th:text="${#temporals.format(p.updatedAt, 'dd MMM yyyy, HH:mm')}">date</span>
+        </p>
+        <p th:text="${p.excerpt}">Excerpt</p>
+        <div class="post-actions">
+            <a th:href="@{/posts/{id}/edit(id=${p.id})}" class="btn">Edit &amp; publish</a>
+        </div>
+    </article>
+
+    <p class="empty" th:if="${drafts.isEmpty()}">
+        No drafts. Untick "Publish" when creating a post to save it here.
+    </p>
+</main>
+</body>
+</html>

@@ -37,6 +37,7 @@ public class PostService {
         this.permissions = permissions;
     }
 
+    // ---------- public list: published posts only (see PostSpecifications) ----------
     @Transactional(readOnly = true)
     public Page<Post> getPosts(int start, int limit, String sortField, String order,
                                String search, List<Long> authorIds, List<Long> tagIds,
@@ -63,12 +64,34 @@ public class PostService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
     }
 
+    /** Post detail page: a draft is visible only to its owner (or an admin), others get a 404. */
+    @Transactional(readOnly = true)
+    public Post getViewablePost(Long id) {
+        Post post = getById(id);
+        if (!post.isPublished() && !permissions.canModifyPost(post)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found");
+        }
+        return post;
+    }
+
     /** Post for the edit page: only the owner (or an admin) may load it. */
     @Transactional(readOnly = true)
     public Post getEditablePost(Long id) {
         Post post = getById(id);
         requireCanModify(post);
         return post;
+    }
+
+    /** Drafts of the logged-in author; an admin sees everyone's drafts. */
+    @Transactional(readOnly = true)
+    public List<Post> getDrafts() {
+        CustomUserDetails me = permissions.currentUser();
+        if (me == null) {
+            throw new AccessDeniedException("Login required");
+        }
+        return me.isAdmin()
+                ? postRepository.findByPublishedFalseOrderByUpdatedAtDesc()
+                : postRepository.findByPublishedFalseAndAuthorIdOrderByUpdatedAtDesc(me.getId());
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +102,7 @@ public class PostService {
         f.setContent(p.getContent());
         f.setAuthorId(p.getAuthor().getId());
         f.setTags(p.getTags().stream().map(Tag::getName).collect(Collectors.joining(", ")));
+        f.setPublished(p.isPublished());
         return f;
     }
 
@@ -91,8 +115,7 @@ public class PostService {
         }
         Post post = new Post();
         apply(post, form);
-        post.setPublishedAt(LocalDateTime.now());
-        post.setPublished(true);
+        applyPublishState(post, form.isPublished());
         post.setAuthor(resolveAuthor(form, me));
         return postRepository.save(post);
     }
@@ -104,6 +127,7 @@ public class PostService {
         CustomUserDetails me = permissions.currentUser();
 
         apply(post, form);
+        applyPublishState(post, form.isPublished());
         post.setUpdatedAt(LocalDateTime.now()); // always record the edit time
 
         // only an admin may change the author; authors always keep themselves
@@ -142,6 +166,23 @@ public class PostService {
         Set<Tag> tags = resolveTags(f.getTags());
         post.getTags().clear();
         post.getTags().addAll(tags);
+    }
+
+    /**
+     * Draft -> published: record the publish time now.
+     * Already published and stays published: keep the original publish time.
+     * Unpublished: it becomes a draft with no publish time.
+     */
+    private void applyPublishState(Post post, boolean publish) {
+        if (publish) {
+            if (!post.isPublished() || post.getPublishedAt() == null) {
+                post.setPublishedAt(LocalDateTime.now());
+            }
+            post.setPublished(true);
+        } else {
+            post.setPublished(false);
+            post.setPublishedAt(null);
+        }
     }
 
     private String makeExcerpt(String content) {

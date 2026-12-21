@@ -38,5 +38,8 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
                OR LOWER(t.name)    LIKE LOWER(CONCAT('%', :keyword, '%'))
             """)
     Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+    // drafts, most recently edited first
+    List<Post> findByPublishedFalseOrderByUpdatedAtDesc();
 
+    List<Post> findByPublishedFalseAndAuthorIdOrderByUpdatedAtDesc(Long authorId);
 }

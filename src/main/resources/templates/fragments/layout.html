@@ -13,6 +13,8 @@
     <nav class="nav">
         <a th:if="${currentUser != null and (currentUser.admin or currentUser.author)}"
            th:href="@{/posts/new}" class="btn">+ New Post</a>
+        <a th:if="${currentUser != null and (currentUser.admin or currentUser.author)}"
+           th:href="@{/drafts}" class="btn btn-light">My Drafts</a>
         <!-- anonymous -->
         <th:block th:if="${currentUser == null}">
             <a th:href="@{/login}" class="btn btn-light">Login</a>
@@ -26,6 +28,7 @@
                 <span class="role-badge" th:classappend="${currentUser.admin} ? 'role-admin' : 'role-author'"
                       th:text="${currentUser.admin} ? 'Admin' : 'Author'">Author</span>
             </span>
+            <a th:href="@{/account/password}" class="nav-link">Change password</a>
             <form th:action="@{/logout}" method="post" class="nav-form">
                 <button type="submit" class="btn btn-light">Logout</button>
             </form>
