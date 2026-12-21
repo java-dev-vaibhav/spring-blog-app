@@ -3,6 +3,7 @@ package com.example.blogapp.config;
 import com.example.blogapp.model.*;
 import com.example.blogapp.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+@Profile("dev")
 @Component
 public class DataSeeder implements CommandLineRunner {
 
