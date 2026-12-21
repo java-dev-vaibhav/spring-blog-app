@@ -2,15 +2,14 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Reusable form: new comment, reply and edit -->
+<!-- Reusable form: new comment, reply and edit (logged-in users only) -->
 <form th:fragment="commentForm(action, parentId, cmt, buttonText)"
       th:action="@{${action}}" method="post" class="c-form">
     <input type="hidden" name="parentId" th:if="${parentId != null}" th:value="${parentId}"/>
 
-    <div class="c-form-row">
-        <input type="text" name="name" placeholder="Your name" required th:value="${cmt != null} ? ${cmt.name}"/>
-        <input type="email" name="email" placeholder="Your email" required th:value="${cmt != null} ? ${cmt.email}"/>
-    </div>
+    <p class="c-posting-as" th:if="${currentUser != null and cmt == null}">
+        Commenting as <strong th:text="${currentUser.name}">Name</strong>
+    </p>
 
     <textarea name="comment" rows="3" placeholder="Write a comment..." required
               th:text="${cmt != null} ? ${cmt.comment}"></textarea>
@@ -21,7 +20,7 @@
 </form>
 
 <!-- Recursive comment node -->
-<div th:fragment="commentNode(node, postId)" class="c-item" th:id="'comment-' + ${node.id}">
+<div th:fragment="commentNode(node, postId, canManage)" class="c-item" th:id="'comment-' + ${node.id}">
 
     <div class="c-card">
         <div class="c-avatar"
@@ -37,16 +36,20 @@
             <p class="c-text" th:text="${node.comment}">Comment text</p>
 
             <div class="c-actions">
-                <details class="c-toggle">
+                <!-- reply: logged-in users only -->
+                <details class="c-toggle" th:if="${currentUser != null}">
                     <summary>Reply</summary>
                     <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${postId} + '/comments', ${node.id}, null, 'Post Reply')}"></div>
                 </details>
-                <details class="c-toggle">
+                <a class="c-login-hint" th:if="${currentUser == null}" th:href="@{/login}">Log in to reply</a>
+
+                <!-- only the post owner / admin can edit or delete -->
+                <details class="c-toggle" th:if="${canManage}">
                     <summary>Edit</summary>
                     <div th:replace="~{fragments/comments :: commentForm('/comments/' + ${node.id} + '/update', null, ${node}, 'Save Changes')}"></div>
                 </details>
 
-                <form th:action="@{'/comments/' + ${node.id} + '/delete'}" method="post"
+                <form th:if="${canManage}" th:action="@{'/comments/' + ${node.id} + '/delete'}" method="post"
                       onsubmit="return confirm('Delete this comment and all its replies?');">
                     <button type="submit" class="c-btn c-btn-danger">Delete</button>
                 </form>
@@ -56,7 +59,7 @@
 
     <div class="c-replies" th:if="${!node.replies.isEmpty()}">
         <th:block th:each="reply : ${node.replies}">
-            <div th:replace="~{fragments/comments :: commentNode(${reply}, ${postId})}"></div>
+            <div th:replace="~{fragments/comments :: commentNode(${reply}, ${postId}, ${canManage})}"></div>
         </th:block>
     </div>
 </div>

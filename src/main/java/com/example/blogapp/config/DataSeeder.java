@@ -3,6 +3,7 @@ package com.example.blogapp.config;
 import com.example.blogapp.model.*;
 import com.example.blogapp.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -16,13 +17,15 @@ public class DataSeeder implements CommandLineRunner {
     private final TagRepository tags;
     private final PostRepository posts;
     private final CommentRepository comments;
+    private final PasswordEncoder encoder;
 
     public DataSeeder(UserRepository users, TagRepository tags, PostRepository posts,
-                      CommentRepository comments) {
+                      CommentRepository comments, PasswordEncoder encoder) {
         this.users = users;
         this.tags = tags;
         this.posts = posts;
         this.comments = comments;
+        this.encoder = encoder;
     }
 
     @Override
@@ -30,9 +33,10 @@ public class DataSeeder implements CommandLineRunner {
         if (users.count() > 0) return; // seed only into an empty database
 
         // ---------- users ----------
-        User vaibhav = author("Vaibhav");
-        User aarav = author("Aarav");
-        User meera = author("Meera");
+        users.save(new User("Admin", "admin@blog.com", encoder.encode("admin123"), Role.ADMIN));
+        User vaibhav = users.save(new User("Vaibhav", "vaibhav@blog.com", encoder.encode("password123"), Role.AUTHOR));
+        User aarav = users.save(new User("Aarav", "aarav@blog.com", encoder.encode("password123"), Role.AUTHOR));
+        User meera = users.save(new User("Meera", "meera@blog.com", encoder.encode("password123"), Role.AUTHOR));
 
         // ---------- posts (oldest first) ----------
         Post p1 = post("Getting Started with Spring Boot", vaibhav, 30,
@@ -184,12 +188,6 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     // ---------- helpers ----------
-    private User author(String name) {
-        User u = new User();
-        u.setName(name);
-        return users.save(u);
-    }
-
     private Post post(String title, User author, int daysAgo, String excerpt, String content, String... tagNames) {
         Post p = new Post();
         p.setTitle(title);

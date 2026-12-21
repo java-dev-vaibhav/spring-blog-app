@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container">
+<main class="container" th:with="canManage=${@permissions.canModifyPost(post)}">
     <article class="post">
         <h1 th:text="${post.title}">Title</h1>
         <p class="meta">
@@ -19,9 +19,9 @@
         <div class="post-content" th:text="${post.content}">Content</div>
 
         <div class="post-actions">
-            <a th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn">Edit</a>
+            <a th:if="${canManage}" th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn">Edit</a>
 
-            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+            <form th:if="${canManage}" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
                   onsubmit="return confirm('Delete this post and all its comments?');">
                 <button type="submit" class="btn btn-danger">Delete</button>
             </form>
@@ -32,9 +32,21 @@
 
     <section class="comments">
         <h3>Comments</h3>
-        <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${post.id} + '/comments', null, null, 'Post Comment')}"></div>
+
+        <!-- logged in: comment box -->
+        <th:block th:if="${currentUser != null}">
+            <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${post.id} + '/comments', null, null, 'Post Comment')}"></div>
+        </th:block>
+
+        <!-- anonymous: login prompt instead of a form -->
+        <div class="c-login-prompt" th:if="${currentUser == null}">
+            <span>Want to join the discussion?</span>
+            <a th:href="@{/login}" class="c-btn c-btn-primary">Log in to comment</a>
+            <a th:href="@{/register}" class="c-btn c-btn-secondary">Sign up</a>
+        </div>
+
         <th:block th:each="c : ${comments}">
-            <div th:replace="~{fragments/comments :: commentNode(${c}, ${post.id})}"></div>
+            <div th:replace="~{fragments/comments :: commentNode(${c}, ${post.id}, ${canManage})}"></div>
         </th:block>
     </section>
 </main>

@@ -4,6 +4,7 @@ import com.example.blogapp.dto.PostForm;
 import com.example.blogapp.model.Post;
 import com.example.blogapp.repository.TagRepository;
 import com.example.blogapp.repository.UserRepository;
+import com.example.blogapp.security.PermissionService;
 import com.example.blogapp.service.CommentService;
 import com.example.blogapp.service.PostService;
 import jakarta.validation.Valid;
@@ -25,13 +26,16 @@ public class PostController {
     private final CommentService commentService;
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
+    private final PermissionService permissions;
 
     public PostController(PostService postService, CommentService commentService,
-                          UserRepository userRepository, TagRepository tagRepository) {
+                          UserRepository userRepository, TagRepository tagRepository,
+                          PermissionService permissions) {
         this.postService = postService;
         this.commentService = commentService;
         this.userRepository = userRepository;
         this.tagRepository = tagRepository;
+        this.permissions = permissions;
     }
 
     // ---------- public: list / search / filter / sort / paginate ----------
@@ -89,9 +93,11 @@ public class PostController {
         return "post";
     }
 
+    // ---------- AUTHOR / ADMIN: create ----------
     @GetMapping("/posts/new")
     public String newForm(Model model) {
         PostForm form = new PostForm();
+        form.setAuthorId(permissions.currentUser().getId()); // admin dropdown defaults to themselves
         prepareForm(model, form, "/posts", "Create Post");
         return "post-form";
     }
@@ -107,9 +113,10 @@ public class PostController {
         return "redirect:/posts/" + saved.getId();
     }
 
+    // ---------- owner / ADMIN: update ----------
     @GetMapping("/posts/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        Post post = postService.getById(id);
+        Post post = postService.getEditablePost(id); // 403 if not owner / admin
         prepareForm(model, postService.toForm(post), "/posts/" + id + "/edit", "Edit Post");
         return "post-form";
     }
@@ -126,6 +133,7 @@ public class PostController {
         return "redirect:/posts/" + id;
     }
 
+    // ---------- owner / ADMIN: delete ----------
     @PostMapping("/posts/{id}/delete")
     public String delete(@PathVariable Long id) {
         postService.delete(id);
@@ -141,6 +149,6 @@ public class PostController {
     private void prepareFormAttributes(Model model, String action, String heading) {
         model.addAttribute("formAction", action);
         model.addAttribute("heading", heading);
-        model.addAttribute("authors", userRepository.findAll());
+        model.addAttribute("authors", userRepository.findAll()); // used by the admin's author dropdown
     }
 }
