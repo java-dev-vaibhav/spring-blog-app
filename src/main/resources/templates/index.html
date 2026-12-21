@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Blog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <form th:action="@{/}" method="get" class="toolbar"
+          th:with="filtersActive=${(search != null and !#strings.isEmpty(search)) or !authorIds.isEmpty() or !tagIds.isEmpty() or fromDate != null or toDate != null or sortField != 'publishedAt' or order != 'desc'}">
+        <input type="hidden" name="limit" th:value="${limit}">
+        <input type="text" name="search" placeholder="Search title, content, author, tags..."
+               th:value="${search}">
+
+        <select name="sortField">
+            <option value="publishedAt" th:selected="${sortField == 'publishedAt'}">Published date</option>
+            <option value="title" th:selected="${sortField == 'title'}">Title</option>
+        </select>
+        <select name="order">
+            <option value="desc" th:selected="${order == 'desc'}">Newest / Z-A</option>
+            <option value="asc" th:selected="${order == 'asc'}">Oldest / A-Z</option>
+        </select>
+
+        <details class="filters"
+                 th:open="${!authorIds.isEmpty() or !tagIds.isEmpty() or fromDate != null or toDate != null}">
+            <summary>Filters</summary>
+
+            <fieldset>
+                <legend>Author</legend>
+                <label th:each="a : ${authors}">
+                    <input type="checkbox" name="authorId" th:value="${a.id}"
+                           th:checked="${authorIds.contains(a.id)}">
+                    <span th:text="${a.name}"></span>
+                </label>
+                <span th:if="${authors.isEmpty()}">No authors yet</span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Tags</legend>
+                <label th:each="t : ${tags}">
+                    <input type="checkbox" name="tagId" th:value="${t.id}"
+                           th:checked="${tagIds.contains(t.id)}">
+                    <span th:text="${t.name}"></span>
+                </label>
+                <span th:if="${tags.isEmpty()}">No tags yet</span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Published between</legend>
+                <input type="date" name="fromDate" th:value="${fromDate}">
+                <input type="date" name="toDate" th:value="${toDate}">
+            </fieldset>
+        </details>
+
+        <button type="submit" class="btn">Apply</button>
+        <a th:href="@{/}" class="btn btn-reset" th:classappend="${filtersActive} ? 'is-active'">Reset all</a>
+    </form>
+
+    <!-- posts -->
+    <article class="post-card" th:each="p : ${posts.content}">
+        <h2><a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}">Title</a></h2>
+        <p class="meta">
+            By <a th:href="@{/(authorId=${p.author.id})}" th:text="${p.author.name}">Author</a>
+            &middot;
+            <span th:text="${#temporals.format(p.publishedAt, 'dd MMM yyyy, HH:mm')}">date</span>
+        </p>
+        <p th:text="${p.excerpt}">Excerpt</p>
+        <div class="tags">
+            <a class="tag" th:each="t : ${p.tags}" th:href="@{/(tagId=${t.id})}" th:text="${t.name}">tag</a>
+        </div>
+    </article>
+    <p th:if="${posts.empty}" class="empty">No posts found.</p>
+
+    <!-- pagination: /?start=1&limit=10, /?start=11&limit=10, ... -->
+    <nav class="pagination" th:if="${posts.totalPages > 1}">
+        <a th:if="${posts.hasPrevious()}"
+           th:href="@{${'/' + qs + '&start=' + ((posts.number - 1) * limit + 1)}}">&laquo; Prev</a>
+
+        <a th:each="p : ${#numbers.sequence(1, posts.totalPages)}"
+           th:href="@{${'/' + qs + '&start=' + ((p - 1) * limit + 1)}}"
+           th:text="${p}"
+           th:classappend="${p == posts.number + 1} ? 'active'">1</a>
+
+        <a th:if="${posts.hasNext()}"
+           th:href="@{${'/' + qs + '&start=' + ((posts.number + 1) * limit + 1)}}">Next &raquo;</a>
+    </nav>
+</main>
+</body>
+</html>
