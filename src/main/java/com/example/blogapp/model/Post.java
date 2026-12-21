@@ -42,6 +42,8 @@ public class Post {
     @OrderBy("name ASC")
     private Set<Tag> tags = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "post", cascade = CascadeType.REMOVE)
+    private List<Comment> comments = new ArrayList<>();
 
     @UpdateTimestamp @Column(name = "updated_at")
     private LocalDateTime updatedAt;
