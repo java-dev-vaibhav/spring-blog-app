@@ -9,6 +9,20 @@
     <!-- search + sort + filters (GET, so URLs are shareable) -->
     <!-- search + sort + filters (GET, so URLs are shareable) -->
     <!-- search + sort + filters (GET, so URLs are shareable) -->
+    <form th:action="@{/}" method="get" class="toolbar">
+        <input type="hidden" name="limit" th:value="${limit}">
+
+        <select name="sortField">
+            <option value="publishedAt" th:selected="${sortField == 'publishedAt'}">Published date</option>
+            <option value="title" th:selected="${sortField == 'title'}">Title</option>
+        </select>
+        <select name="order">
+            <option value="desc" th:selected="${order == 'desc'}">Newest / Z-A</option>
+            <option value="asc" th:selected="${order == 'asc'}">Oldest / A-Z</option>
+        </select>
+
+        <button type="submit" class="btn">Apply</button>
+    </form>
 
     <!-- posts -->
     <article class="post-card" th:each="p : ${posts.content}">
