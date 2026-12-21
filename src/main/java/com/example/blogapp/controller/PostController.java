@@ -102,6 +102,25 @@ public class PostController {
         Post saved = postService.create(form);
         return "redirect:/posts/" + saved.getId();
     }
+
+    @GetMapping("/posts/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        Post post = postService.getById(id);
+        prepareForm(model, postService.toForm(post), "/posts/" + id + "/edit", "Edit Post");
+        return "post-form";
+    }
+
+    @PostMapping("/posts/{id}/edit")
+    public String update(@PathVariable Long id,
+                         @Valid @ModelAttribute("form") PostForm form,
+                         BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            prepareFormAttributes(model, "/posts/" + id + "/edit", "Edit Post");
+            return "post-form";
+        }
+        postService.update(id, form);
+        return "redirect:/posts/" + id;
+    }
     // ---------- helpers ----------
     private void prepareForm(Model model, PostForm form, String action, String heading) {
         model.addAttribute("form", form);

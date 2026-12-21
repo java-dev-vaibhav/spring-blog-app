@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PostService {
@@ -103,5 +104,25 @@ public class PostService {
             result.add(tag);
         }
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public PostForm toForm(Post p) {
+        PostForm f = new PostForm();
+        f.setTitle(p.getTitle());
+        f.setExcerpt(p.getExcerpt());
+        f.setContent(p.getContent());
+        f.setAuthorId(p.getAuthor().getId());
+        f.setTags(p.getTags().stream().map(Tag::getName).collect(Collectors.joining(", ")));
+        return f;
+    }
+
+    @Transactional
+    public Post update(Long id, PostForm form) {
+        Post post = getById(id);
+        apply(post, form);
+        post.setAuthor(resolveAuthor(form));
+        post.setUpdatedAt(LocalDateTime.now());     // always record the edit time
+        return post;
     }
 }

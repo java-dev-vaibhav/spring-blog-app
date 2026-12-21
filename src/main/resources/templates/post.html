@@ -19,6 +19,7 @@
         <div class="post-content" th:text="${post.content}">Content</div>
 
         <div class="post-actions">
+            <a th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn">Edit</a>
             <a th:href="@{/}" class="btn btn-light">Back</a>
         </div>
     </article>
