@@ -1,6 +1,9 @@
 package com.example.blogapp.service;
 
+import com.example.blogapp.dto.PostForm;
 import com.example.blogapp.model.Post;
+import com.example.blogapp.model.Tag;
+import com.example.blogapp.model.User;
 import com.example.blogapp.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -11,15 +14,21 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 public class PostService {
 
     private final PostRepository postRepository;
+    private final UserRepository userRepository;
+    private final TagRepository tagRepository;
 
-    public PostService(PostRepository postRepository) {
+    public PostService(PostRepository postRepository, UserRepository userRepository,
+                       TagRepository tagRepository) {
         this.postRepository = postRepository;
+        this.userRepository = userRepository;
+        this.tagRepository = tagRepository;
     }
 
     @Transactional(readOnly = true)
@@ -46,5 +55,53 @@ public class PostService {
     public Post getById(Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
+    }
+
+    @Transactional
+    public Post create(PostForm form) {
+        Post post = new Post();
+        apply(post, form);
+        post.setAuthor(resolveAuthor(form));
+        post.setPublishedAt(LocalDateTime.now());   // recorded automatically
+        post.setPublished(true);
+        return postRepository.save(post);
+    }
+
+    private User resolveAuthor(PostForm form) {
+        return userRepository.findById(form.getAuthorId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Author not found"));
+    }
+
+    private void apply(Post post, PostForm f) {
+        post.setTitle(f.getTitle().trim());
+        post.setContent(f.getContent());
+        post.setExcerpt(f.getExcerpt() == null || f.getExcerpt().isBlank()
+                ? makeExcerpt(f.getContent()) : f.getExcerpt().trim());
+
+        Set<Tag> tags = resolveTags(f.getTags());
+        post.getTags().clear();
+        post.getTags().addAll(tags);
+    }
+
+    private String makeExcerpt(String content) {
+        String plain = content.trim().replaceAll("\\s+", " ");
+        return plain.length() > 200 ? plain.substring(0, 200).trim() + "..." : plain;
+    }
+
+    private Set<Tag> resolveTags(String raw) {
+        Set<Tag> result = new LinkedHashSet<>();
+        if (raw == null || raw.isBlank()) return result;
+        Set<String> seen = new HashSet<>();
+        for (String part : raw.split(",")) {
+            String name = part.trim();
+            if (name.isEmpty() || !seen.add(name.toLowerCase())) continue;
+            Tag tag = tagRepository.findByNameIgnoreCase(name).orElseGet(() -> {
+                Tag t = new Tag();
+                t.setName(name);
+                return tagRepository.save(t);
+            });
+            result.add(tag);
+        }
+        return result;
     }
 }

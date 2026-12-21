@@ -1,13 +1,16 @@
 package com.example.blogapp.controller;
 
+import com.example.blogapp.dto.PostForm;
 import com.example.blogapp.model.Post;
 import com.example.blogapp.repository.TagRepository;
 import com.example.blogapp.repository.UserRepository;
 import com.example.blogapp.service.PostService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -80,5 +83,34 @@ public class PostController {
     public String view(@PathVariable Long id, Model model) {
         model.addAttribute("post", postService.getById(id));
         return "post";
+    }
+
+    @GetMapping("/posts/new")
+    public String newForm(Model model) {
+        PostForm form = new PostForm();
+        prepareForm(model, form, "/posts", "Create Post");
+        return "post-form";
+    }
+
+    @PostMapping("/posts")
+    public String create(@Valid @ModelAttribute("form") PostForm form,
+                         BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            prepareFormAttributes(model, "/posts", "Create Post");
+            return "post-form";
+        }
+        Post saved = postService.create(form);
+        return "redirect:/posts/" + saved.getId();
+    }
+    // ---------- helpers ----------
+    private void prepareForm(Model model, PostForm form, String action, String heading) {
+        model.addAttribute("form", form);
+        prepareFormAttributes(model, action, heading);
+    }
+
+    private void prepareFormAttributes(Model model, String action, String heading) {
+        model.addAttribute("formAction", action);
+        model.addAttribute("heading", heading);
+        model.addAttribute("authors", userRepository.findAll());
     }
 }
