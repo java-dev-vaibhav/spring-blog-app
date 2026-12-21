@@ -4,6 +4,9 @@ import com.example.blogapp.model.Comment;
 import com.example.blogapp.model.Post;
 import com.example.blogapp.repository.CommentRepository;
 import com.example.blogapp.repository.PostRepository;
+import com.example.blogapp.security.CustomUserDetails;
+import com.example.blogapp.security.PermissionService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,10 +17,13 @@ public class CommentService {
 
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
+    private final PermissionService permissions;
 
-    public CommentService(CommentRepository commentRepository, PostRepository postRepository) {
+    public CommentService(CommentRepository commentRepository, PostRepository postRepository,
+                          PermissionService permissions) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
+        this.permissions = permissions;
     }
 
     @Transactional(readOnly = true)
@@ -25,8 +31,14 @@ public class CommentService {
         return commentRepository.findByPostIdAndParentIsNullOrderByCreatedAtAsc(postId);
     }
 
+    // logged-in users only
     @Transactional
     public Comment addComment(Long postId, Long parentId, Comment form) {
+        CustomUserDetails me = permissions.currentUser();
+        if (me == null) {
+            throw new AccessDeniedException("Please log in to comment");
+        }
+
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Post not found: " + postId));
 
@@ -37,8 +49,8 @@ public class CommentService {
         Comment comment = new Comment();
         comment.setComment(form.getComment().trim());
         comment.setPost(post);
-        comment.setName(form.getName());
-        comment.setEmail(form.getEmail());
+        comment.setName(me.getName());   // identity comes from the account, never from the form
+        comment.setEmail(me.getEmail());
 
         if (parentId != null) {
             Comment parent = commentRepository.findById(parentId)
@@ -51,21 +63,23 @@ public class CommentService {
         return commentRepository.save(comment);
     }
 
+    // only the post owner (or an admin); only the text can change
     @Transactional
     public Long updateComment(Long id, Comment form) {
         Comment existing = findOrThrow(id);
+        requireCanModify(existing);
         if (form.getComment() == null || form.getComment().isBlank()) {
             throw new IllegalArgumentException("Comment cannot be empty");
         }
-        existing.setName(form.getName());
-        existing.setEmail(form.getEmail());
         existing.setComment(form.getComment().trim());
         return existing.getPost().getId();
     }
 
+    // only the post owner (or an admin); replies are deleted with it
     @Transactional
     public Long deleteComment(Long id) {
         Comment existing = findOrThrow(id);
+        requireCanModify(existing);
         Long postId = existing.getPost().getId();
         commentRepository.delete(existing);
         return postId;
@@ -76,4 +90,9 @@ public class CommentService {
                 .orElseThrow(() -> new IllegalArgumentException("Comment not found: " + id));
     }
 
+    private void requireCanModify(Comment comment) {
+        if (!permissions.canModifyComment(comment)) {
+            throw new AccessDeniedException("You are not allowed to modify this comment");
+        }
+    }
 }
