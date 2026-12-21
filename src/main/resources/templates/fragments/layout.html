@@ -10,7 +10,27 @@
 <header th:fragment="header" class="site-header">
     <a th:href="@{/}" class="brand">My Blog</a>
 
-    <a th:href="@{/posts/new}" class="btn">+ New Post</a>
+    <nav class="nav">
+        <a th:if="${currentUser != null and (currentUser.admin or currentUser.author)}"
+           th:href="@{/posts/new}" class="btn">+ New Post</a>
+        <!-- anonymous -->
+        <th:block th:if="${currentUser == null}">
+            <a th:href="@{/login}" class="btn btn-light">Login</a>
+            <a th:href="@{/register}" class="btn">Sign up</a>
+        </th:block>
+
+        <!-- logged in -->
+        <th:block th:if="${currentUser != null}">
+            <span class="nav-user">
+                <span th:text="${currentUser.name}">Name</span>
+                <span class="role-badge" th:classappend="${currentUser.admin} ? 'role-admin' : 'role-author'"
+                      th:text="${currentUser.admin} ? 'Admin' : 'Author'">Author</span>
+            </span>
+            <form th:action="@{/logout}" method="post" class="nav-form">
+                <button type="submit" class="btn btn-light">Logout</button>
+            </form>
+        </th:block>
+    </nav>
 </header>
 </body>
 </html>
