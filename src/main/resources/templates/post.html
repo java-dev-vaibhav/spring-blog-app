@@ -30,6 +30,13 @@
         </div>
     </article>
 
+    <section class="comments">
+        <h3>Comments</h3>
+        <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${post.id} + '/comments', null, null, 'Post Comment')}"></div>
+        <th:block th:each="c : ${comments}">
+            <div th:replace="~{fragments/comments :: commentNode(${c}, ${post.id})}"></div>
+        </th:block>
+    </section>
 </main>
 </body>
 </html>

@@ -4,6 +4,7 @@ import com.example.blogapp.dto.PostForm;
 import com.example.blogapp.model.Post;
 import com.example.blogapp.repository.TagRepository;
 import com.example.blogapp.repository.UserRepository;
+import com.example.blogapp.service.CommentService;
 import com.example.blogapp.service.PostService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -21,12 +22,14 @@ import java.util.List;
 public class PostController {
 
     private final PostService postService;
+    private final CommentService commentService;
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
 
-    public PostController(PostService postService,
+    public PostController(PostService postService, CommentService commentService,
                           UserRepository userRepository, TagRepository tagRepository) {
         this.postService = postService;
+        this.commentService = commentService;
         this.userRepository = userRepository;
         this.tagRepository = tagRepository;
     }
@@ -82,6 +85,7 @@ public class PostController {
     @GetMapping("/posts/{id}")
     public String view(@PathVariable Long id, Model model) {
         model.addAttribute("post", postService.getById(id));
+        model.addAttribute("comments", commentService.getTopLevelComments(id));
         return "post";
     }
 

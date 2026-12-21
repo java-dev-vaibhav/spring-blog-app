@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Reusable form: new comment, reply and edit -->
+<form th:fragment="commentForm(action, parentId, cmt, buttonText)"
+      th:action="@{${action}}" method="post" class="c-form">
+    <input type="hidden" name="parentId" th:if="${parentId != null}" th:value="${parentId}"/>
+
+    <div class="c-form-row">
+        <input type="text" name="name" placeholder="Your name" required th:value="${cmt != null} ? ${cmt.name}"/>
+        <input type="email" name="email" placeholder="Your email" required th:value="${cmt != null} ? ${cmt.email}"/>
+    </div>
+
+    <textarea name="comment" rows="3" placeholder="Write a comment..." required
+              th:text="${cmt != null} ? ${cmt.comment}"></textarea>
+
+    <div class="c-form-footer">
+        <button type="submit" class="c-btn c-btn-primary" th:text="${buttonText}">Submit</button>
+    </div>
+</form>
+
+<!-- Recursive comment node -->
+<div th:fragment="commentNode(node, postId)" class="c-item" th:id="'comment-' + ${node.id}">
+
+    <div class="c-card">
+        <div class="c-avatar"
+             th:text="${node.name != null and !node.name.isEmpty()} ? ${node.name.substring(0,1).toUpperCase()} : '?'">A</div>
+
+        <div class="c-main">
+            <div class="c-header">
+                <span class="c-author" th:text="${node.name}">Name</span>
+                <span class="c-date"
+                      th:text="${#temporals.format(node.createdAt, 'dd MMM yyyy, HH:mm')}">date</span>
+            </div>
+
+            <p class="c-text" th:text="${node.comment}">Comment text</p>
+
+            <div class="c-actions">
+                <details class="c-toggle">
+                    <summary>Edit</summary>
+                    <div th:replace="~{fragments/comments :: commentForm('/comments/' + ${node.id} + '/update', null, ${node}, 'Save Changes')}"></div>
+                </details>
+
+                <form th:action="@{'/comments/' + ${node.id} + '/delete'}" method="post"
+                      onsubmit="return confirm('Delete this comment and all its replies?');">
+                    <button type="submit" class="c-btn c-btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
