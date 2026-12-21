@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="container">
+<main class="container" th:with="canManage=${@permissions.canModifyPost(post)}">
     <article class="post">
         <h1 th:text="${post.title}">Title</h1>
         <p class="meta">
@@ -19,9 +19,9 @@
         <div class="post-content" th:text="${post.content}">Content</div>
 
         <div class="post-actions">
-            <a th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn">Edit</a>
+            <a th:if="${canManage}" th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn">Edit</a>
 
-            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+            <form th:if="${canManage}" th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
                   onsubmit="return confirm('Delete this post and all its comments?');">
                 <button type="submit" class="btn btn-danger">Delete</button>
             </form>

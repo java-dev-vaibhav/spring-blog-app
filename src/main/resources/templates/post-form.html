@@ -13,10 +13,19 @@
         <input id="title" type="text" th:field="*{title}">
         <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
 
-        <label for="authorId">Author</label>
-        <select id="authorId" th:field="*{authorId}">
-            <option th:each="u : ${authors}" th:value="${u.id}" th:text="${u.name}">Author</option>
-        </select>
+        <!-- ADMIN: can pick any author -->
+        <th:block th:if="${currentUser.admin}">
+            <label for="authorId">Author</label>
+            <select id="authorId" th:field="*{authorId}">
+                <option th:each="u : ${authors}" th:value="${u.id}" th:text="${u.name}">Author</option>
+            </select>
+        </th:block>
+
+        <!-- AUTHOR: disabled, always their own name -->
+        <th:block th:unless="${currentUser.admin}">
+            <label for="authorName">Author</label>
+            <input id="authorName" type="text" th:value="${currentUser.name}" disabled>
+        </th:block>
 
         <label for="tags">Tags <small>(comma separated, e.g. java, spring)</small></label>
         <input id="tags" type="text" th:field="*{tags}">
