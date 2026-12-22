@@ -31,14 +31,9 @@ public class CommentService {
         return commentRepository.findByPostIdAndParentIsNullOrderByCreatedAtAsc(postId);
     }
 
-    // logged-in users only
+    // open to everyone: logged-in users comment as themselves, visitors give a name and email
     @Transactional
     public Comment addComment(Long postId, Long parentId, Comment form) {
-        CustomUserDetails me = permissions.currentUser();
-        if (me == null) {
-            throw new AccessDeniedException("Please log in to comment");
-        }
-
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Post not found: " + postId));
 
@@ -52,8 +47,21 @@ public class CommentService {
         Comment comment = new Comment();
         comment.setComment(form.getComment().trim());
         comment.setPost(post);
-        comment.setName(me.getName());   // identity comes from the account, never from the form
-        comment.setEmail(me.getEmail());
+
+        CustomUserDetails me = permissions.currentUser();
+        if (me != null) {
+            // logged in: identity comes from the account, never from the form
+            comment.setName(me.getName());
+            comment.setEmail(me.getEmail());
+        } else {
+            String name = form.getName() == null ? "" : form.getName().trim();
+            String email = form.getEmail() == null ? "" : form.getEmail().trim();
+            if (name.isEmpty() || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                throw new IllegalArgumentException("A name and a valid email are required");
+            }
+            comment.setName(name);
+            comment.setEmail(email);
+        }
 
         if (parentId != null) {
             Comment parent = commentRepository.findById(parentId)

@@ -32,7 +32,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/posts").hasAnyRole("AUTHOR", "ADMIN")
 
                         // commenting is open to only logged-in users
-                        .requestMatchers(HttpMethod.POST, "/posts/*/comments").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/posts/*/comments").permitAll()
                         .requestMatchers("/comments/*/update", "/comments/*/delete").authenticated()
 
                         // public reading: list, search, filter, sort, pagination, single post

@@ -2,10 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Reusable form: new comment, reply and edit (logged-in users only) -->
+<!-- Reusable form: new comment, reply and edit -->
 <form th:fragment="commentForm(action, parentId, cmt, buttonText)"
       th:action="@{${action}}" method="post" class="c-form">
     <input type="hidden" name="parentId" th:if="${parentId != null}" th:value="${parentId}"/>
+
+    <!-- name and email are only asked from visitors who are not logged in -->
+    <div class="c-form-row" th:if="${currentUser == null}">
+        <input type="text" name="name" placeholder="Your name" required
+               th:value="${cmt != null} ? ${cmt.name}"/>
+        <input type="email" name="email" placeholder="Your email" required
+               th:value="${cmt != null} ? ${cmt.email}"/>
+    </div>
 
     <p class="c-posting-as" th:if="${currentUser != null and cmt == null}">
         Commenting as <strong th:text="${currentUser.name}">Name</strong>
@@ -36,12 +44,11 @@
             <p class="c-text" th:text="${node.comment}">Comment text</p>
 
             <div class="c-actions">
-                <!-- reply: logged-in users only -->
-                <details class="c-toggle" th:if="${currentUser != null}">
+                <!-- everyone can reply -->
+                <details class="c-toggle">
                     <summary>Reply</summary>
                     <div th:replace="~{fragments/comments :: commentForm('/posts/' + ${postId} + '/comments', ${node.id}, null, 'Post Reply')}"></div>
                 </details>
-                <a class="c-login-hint" th:if="${currentUser == null}" th:href="@{/login}">Log in to reply</a>
 
                 <!-- only the post owner / admin can edit or delete -->
                 <details class="c-toggle" th:if="${canManage}">
