@@ -30,7 +30,6 @@ public class CommentApiController {
         postService.getViewablePost(postId);   // 404 for drafts the caller may not see
         return commentService.getTopLevelComments(postId).stream().map(ApiMapper::commentTree).toList();
     }
-
     @PostMapping("/posts/{postId}/comments")
     public ResponseEntity<CommentResponse> add(@PathVariable Long postId,
                                                @Valid @RequestBody CommentRequest request) {
