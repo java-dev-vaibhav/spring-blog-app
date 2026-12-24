@@ -1,10 +1,11 @@
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
-COPY settings.xml pom.xml ./
-RUN mvn -B -s settings.xml dependency:go-offline
-RUN mvn dependency:go-offline
+RUN echo '<settings><mirrors><mirror><id>google-central</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > settings.xml
+COPY pom.xml .
 COPY src ./src
 RUN mvn -B -s settings.xml clean package -DskipTests
+RUN mvn clean package -DskipTests
+
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
