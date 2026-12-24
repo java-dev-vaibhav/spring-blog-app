@@ -4,7 +4,6 @@ RUN echo '<settings><mirrors><mirror><id>google-central</id><mirrorOf>central</m
 COPY pom.xml .
 COPY src ./src
 RUN mvn -B -s settings.xml clean package -DskipTests
-RUN mvn clean package -DskipTests
 
 
 FROM eclipse-temurin:25-jre
